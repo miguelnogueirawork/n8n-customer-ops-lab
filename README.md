@@ -21,6 +21,9 @@ This repository demonstrates how to build scalable, automated workflows using n8
 2. Calculates a Health Score (0-100) based on tickets, recency, and sentiment.
 3. If the risk is high, it calls the **Groq API (LLM)** to generate a personalized retention email and an internal action plan for the support team.
 
+<img width="1242" height="402" alt="image" src="https://github.com/user-attachments/assets/680646a5-5363-4ac4-8d32-81dc769b5c81" />
+
+
 ## 🛠️ Tech Stack
 - **n8n** (Self-hosted via Docker on Linux)
 - **Groq API** (LLM inference)
