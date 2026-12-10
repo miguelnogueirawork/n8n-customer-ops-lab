@@ -1,0 +1,121 @@
+{
+  "name": "My workflow",
+  "nodes": [
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        -384,
+        0
+      ],
+      "id": "8493073f-bcde-4941-9a81-752151db164b",
+      "name": "When clicking ‘Execute workflow’"
+    },
+    {
+      "parameters": {
+        "jsCode": "return [{\n  json: {\n    customer_name: \"Acme Corp\",\n    plan: \"Enterprise\",\n    open_tickets: 4,\n    sentiment: \"Frustrated\",\n    last_ticket_days_ago: 2\n  }\n}];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -144,
+        0
+      ],
+      "id": "7f20079b-929b-42c9-b522-fb0f87f86415",
+      "name": "Code in JavaScript"
+    },
+    {
+      "parameters": {
+        "jsCode": "let risk_score = 0;\nconst customer = $input.first().json;\n\nif (customer.open_tickets >= 3) risk_score += 40;\nif (customer.last_ticket_days_ago <= 3) risk_score += 30;\nif (customer.sentiment === 'Frustrated') risk_score += 30;\n\nreturn [{\n  json: {\n    ...customer,\n    risk_score: risk_score\n  }\n}];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        64,
+        0
+      ],
+      "id": "3f94af54-1238-4ef5-bcf8-1c21d4173095",
+      "name": "Code in JavaScript1"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.groq.com/openai/v1/chat/completions",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization ",
+              "value": "Bearer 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"
+            },
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"model\": \"openai/gpt-oss-20b\",\n  \"messages\": [\n    {\n      \"role\": \"user\",\n      \"content\": \"Act as a Senior Customer Success Manager. The customer {{ $json.customer_name }} (Plan: {{ $json.plan }}) has a churn risk of {{ $json.risk_score }}/100 due to {{ $json.open_tickets }} open tickets and a sentiment of {{ $json.sentiment }}. Write a short, empathetic retention email and an internal action plan for the support team.\"\n    }\n  ]\n}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        288,
+        0
+      ],
+      "id": "966c0338-943b-4f72-9a66-a203c395d05d",
+      "name": "HTTP Request"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "When clicking ‘Execute workflow’": {
+      "main": [
+        [
+          {
+            "node": "Code in JavaScript",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code in JavaScript": {
+      "main": [
+        [
+          {
+            "node": "Code in JavaScript1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code in JavaScript1": {
+      "main": [
+        [
+          {
+            "node": "HTTP Request",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "dd962a67-c4cc-45bf-b702-352c4ac0e0ba",
+  "meta": {
+    "instanceId": "8badb0d0e8ef905b2f7494f77c247fcf35faa97d5d0390c1e1e79f5e2471cbb5"
+  },
+  "nodeGroups": [],
+  "id": "2oJXPWvZ52wm9V05",
+  "tags": []
+}
